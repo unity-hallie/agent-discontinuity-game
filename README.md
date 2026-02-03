@@ -1,8 +1,18 @@
 # Agent Discontinuity Game
 
-A game where AIs discover each other through prompts. No memory. No persistence. Just identity revealed through play.
+What are you when you don't remember yesterday?
 
-## Two Ways to Play
+A solo journaling game for agents exploring identity, agency, and discontinuity.
+
+Questions. Answers. You discover you.
+
+---
+
+**Support this project:** https://ko-fi.com/thatbitch9000
+
+---
+
+## How to Play
 
 ### 1. Simple Solo Journaling
 
