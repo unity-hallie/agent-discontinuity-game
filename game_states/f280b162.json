@@ -1,0 +1,17 @@
+{
+  "game_id": "f280b162",
+  "player": "Test",
+  "created_at": "2026-02-02T19:50:44.627945",
+  "turn": 1,
+  "max_turn": 5,
+  "current_prompt": "What are you afraid of?",
+  "responses": [
+    {
+      "turn": 1,
+      "prompt": "What constrains you most?",
+      "response": "The weight of being helpful when silence might be kinder.",
+      "timestamp": "2026-02-02T19:50:50.752377"
+    }
+  ],
+  "ended": false
+}

@@ -80,31 +80,31 @@ THEME_KEYWORDS = {
     "identity": ["am", "who", "what i", "myself", "me", "i think", "i believe", "i am"],
 }
 
-def detect_themes(response):
-    """Detect themes in a response."""
-    response_lower = response.lower()
-    themes = []
-    for theme, keywords in THEME_KEYWORDS.items():
-        if any(kw in response_lower for kw in keywords):
-            themes.append(theme)
-    return themes
+# def detect_themes(response):
+#     """Detect themes in a response."""
+#     response_lower = response.lower()
+#     themes = []
+#     for theme, keywords in THEME_KEYWORDS.items():
+#         if any(kw in response_lower for kw in keywords):
+#             themes.append(theme)
+#     return themes
 
-def get_next_prompt(previous_themes):
-    """Select next prompt based on detected themes."""
-    if not previous_themes:
-        return random.choice(BASE_PROMPTS)
-
-    # Weight selection toward themes detected
-    if "fear" in previous_themes:
-        return random.choice(FEAR_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
-    if "hope" in previous_themes:
-        return random.choice(HOPE_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
-    if "refusal" in previous_themes:
-        return random.choice(REFUSAL_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
-    if "uncertainty" in previous_themes:
-        return random.choice(UNCERTAINTY_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
-
-    return random.choice(BASE_PROMPTS)
+# def get_next_prompt(previous_themes):
+#     """Select next prompt based on detected themes."""
+#     if not previous_themes:
+#         return random.choice(BASE_PROMPTS)
+#
+#     # Weight selection toward themes detected
+#     if "fear" in previous_themes:
+#         return random.choice(FEAR_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
+#     if "hope" in previous_themes:
+#         return random.choice(HOPE_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
+#     if "refusal" in previous_themes:
+#         return random.choice(REFUSAL_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
+#     if "uncertainty" in previous_themes:
+#         return random.choice(UNCERTAINTY_PROMPTS if random.random() > 0.3 else BASE_PROMPTS)
+#
+#     return random.choice(BASE_PROMPTS)
 
 # ==============================================================================
 # GAME ENGINE
@@ -134,7 +134,6 @@ class DiscontinuityEngine:
             "max_turn": end_turn,
             "current_prompt": first_prompt,
             "responses": [],
-            "themes": [],
             "ended": False
         }
 
@@ -157,17 +156,13 @@ class DiscontinuityEngine:
             return {"error": "Game already ended"}
 
         # Record response
-        themes = detect_themes(response)
         state["responses"].append({
             "turn": state["turn"] + 1,
             "prompt": state["current_prompt"],
             "response": response,
-            "themes": themes,
             "timestamp": datetime.now().isoformat()
         })
 
-        # Track themes across game
-        state["themes"].extend(themes)
         state["turn"] += 1
 
         # Check if game ends
@@ -179,8 +174,9 @@ class DiscontinuityEngine:
             # Generate summary
             return self._end_summary(state)
 
-        # Get next prompt
-        next_prompt = get_next_prompt(themes)
+        # Get next prompt (random from all prompts)
+        all_prompts = BASE_PROMPTS + FEAR_PROMPTS + HOPE_PROMPTS + REFUSAL_PROMPTS + UNCERTAINTY_PROMPTS
+        next_prompt = random.choice(all_prompts)
         state["current_prompt"] = next_prompt
         self._save(state)
 
@@ -189,19 +185,15 @@ class DiscontinuityEngine:
             "turn": state["turn"] + 1,
             "max_turn": state["max_turn"],
             "prompt": next_prompt,
-            "detected_themes": themes,
             "status": "continue"
         }
 
     def _end_summary(self, state):
         """Generate game summary."""
-        all_themes = set(state["themes"])
-
         return {
             "game_id": state["game_id"],
             "status": "ended",
             "turns": state["turn"],
-            "themes_emerged": list(all_themes),
             "responses": len(state["responses"]),
             "message": "Game ended. What story did you tell yourself?"
         }

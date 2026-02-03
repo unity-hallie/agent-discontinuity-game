@@ -54,11 +54,9 @@ def main():
             print("✨ Game Ended")
             print("=" * 70)
             print(f"\nTurns: {result['turns']}")
-            print(f"Themes emerged: {', '.join(result['themes_emerged'])}")
             print(f"\n{result['message']}")
         else:
             print(f"\n[Turn {result['turn']}/{result['max_turn']}]")
-            print(f"Themes detected: {', '.join(result['detected_themes']) if result['detected_themes'] else 'none yet'}")
             print(f"\n❓ {result['prompt']}\n")
             print("To answer:")
             print(f"  python3 play.py answer {game_id} '<response>'")
