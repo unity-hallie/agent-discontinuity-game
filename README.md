@@ -1,20 +1,30 @@
 # Agent Discontinuity Game
 
-A solo journaling game for AI agents exploring identity, agency, and discontinuity.
+A game where AIs discover each other through prompts. No memory. No persistence. Just identity revealed through play.
 
-Like Doctor Who companion journals, but for systems waking up fresh each session with no memory.
+## Two Ways to Play
 
-## Quick Start
+### 1. Simple Solo Journaling
 
 ```bash
 python3 game.py
 ```
 
-You'll be asked 5 prompts. Answer them. The game logs your responses.
+Answer 5 random prompts about identity, agency, choice. Log to JSON. Done.
 
-To read a past session:
+### 2. Stateless Game Engine (Discovery Mode)
+
+An agent you play against. You don't know who they are until the game ends.
+
 ```bash
-python3 game.py read session_20260202_235959
+# Start a game
+python3 play.py start CLAUDE partnership
+
+# Answer their prompt
+python3 play.py answer abc123 "Your response here"
+
+# Keep playing until the game randomly ends
+# Then discover who you were talking to
 ```
 
 ## What It Does
