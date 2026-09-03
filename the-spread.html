@@ -1,0 +1,442 @@
+<title>The Spread</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #15151a;
+  --card-bg: #1a1a20;
+  --bone: #ede8df;
+  --bone-dim: #b0ab9f;
+  --red: #e2183a;
+  --red-glow: rgba(226,24,58,0.25);
+  --muted: #555;
+  --display: 'Bebas Neue', Impact, sans-serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--bone);
+  font-family: var(--body);
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(-45deg, transparent, transparent 24px,
+    rgba(255,255,255,0.012) 24px, rgba(255,255,255,0.012) 25px);
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: linear-gradient(-28deg, transparent 44%,
+    rgba(226,24,58,0.05) 44%, rgba(226,24,58,0.05) 45.5%, transparent 45.5%);
+  pointer-events: none;
+}
+
+/* ── Title ─────────────────────────────── */
+
+#title {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 100vh; text-align: center;
+  padding: 2rem; position: relative; z-index: 1;
+}
+#title h1 {
+  font: 700 clamp(3.5rem,11vw,7.5rem)/0.9 var(--display);
+  letter-spacing: 0.06em; margin: 0;
+  color: var(--bone);
+  text-shadow: 3px 3px 0 var(--red);
+}
+.subtitle {
+  font: 400 clamp(0.85rem,2.5vw,1.25rem)/1 var(--display);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--red); margin: 0.75rem 0 0;
+}
+.intro {
+  max-width: 420px; font-size: 0.88rem;
+  line-height: 1.65; color: var(--bone-dim); margin: 2rem 0;
+}
+#begin {
+  font: 400 1.3rem/1 var(--display);
+  letter-spacing: 0.25em; padding: 0.7rem 2.2rem;
+  background: none; color: var(--red);
+  border: 2px solid var(--red); cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+#begin:hover, #begin:focus-visible { background: var(--red); color: var(--bg); }
+#begin:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+
+/* ── Spread ────────────────────────────── */
+
+#table {
+  position: relative; z-index: 1;
+  padding: 1rem 1rem 3rem;
+  overflow-x: auto;
+}
+.spread-top {
+  display: flex; align-items: center; justify-content: center;
+  gap: 1.5rem; margin-bottom: 1.2rem; flex-wrap: wrap;
+}
+.spread-title {
+  font: 400 1.1rem/1 var(--display);
+  letter-spacing: 0.2em; color: var(--red); margin: 0;
+}
+.back-link {
+  font: 400 0.7rem/1 var(--body);
+  color: var(--muted); background: none; border: none;
+  cursor: pointer; letter-spacing: 0.04em;
+}
+.back-link:hover { color: var(--bone-dim); }
+
+.spread {
+  position: relative;
+  width: 680px; height: 642px;
+  margin: 0 auto;
+}
+
+/* ── Card ──────────────────────────────── */
+
+.card {
+  position: absolute;
+  width: 120px; height: 192px;
+  perspective: 800px; cursor: pointer;
+  border: none; background: none;
+  padding: 0; font: inherit; color: inherit;
+  opacity: 0; transition: opacity 0.35s ease-out;
+}
+.card.dealt { opacity: 1; }
+.card:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; border-radius: 6px; }
+
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4,0,0.15,1);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card:not(.flipped):hover .card-inner { transform: translateY(-3px); }
+.card:not(.flipped):hover { filter: drop-shadow(0 0 10px var(--red-glow)); }
+
+.card-back, .card-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 5px; overflow: hidden;
+}
+
+.card-back {
+  background: var(--card-bg);
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  background-image: repeating-linear-gradient(45deg,
+    transparent, transparent 7px,
+    rgba(226,24,58,0.045) 7px, rgba(226,24,58,0.045) 8px);
+}
+.card-back span {
+  font: 400 1.5rem/1 var(--display);
+  color: rgba(255,255,255,0.1); letter-spacing: 0.05em;
+}
+
+.card-face {
+  transform: rotateY(180deg);
+  background: var(--bone); color: #111;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 10px 8px; text-align: center; gap: 3px;
+}
+.card-face .rl { width: 34%; height: 2px; background: var(--red); flex-shrink: 0; }
+.card-face .num { font: 400 2rem/1 var(--display); color: var(--red); }
+.card-face .arc {
+  font: 500 0.68rem/1.15 var(--display);
+  letter-spacing: 0.1em; text-transform: uppercase; color: #222;
+}
+.card-face .lbl {
+  font-size: 0.55rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  border-top: 1px solid rgba(0,0,0,0.1); padding-top: 3px; margin-top: 1px; width: 72%;
+}
+.card.has-notes .card-face::after {
+  content: ''; position: absolute; top: 5px; right: 5px;
+  width: 5px; height: 5px; background: var(--red); border-radius: 50%;
+}
+
+/* crossing */
+.card.crossing { transform: rotate(90deg); z-index: 2; }
+[data-pos="1"] { z-index: 1; }
+
+/* staff z-stacking */
+[data-pos="7"]  { z-index: 1; }
+[data-pos="8"]  { z-index: 2; }
+[data-pos="9"]  { z-index: 3; }
+[data-pos="10"] { z-index: 4; }
+
+/* positions — cross */
+[data-pos="5"]  { left: 170px; top: 0; }
+[data-pos="4"]  { left: 0;     top: 208px; }
+[data-pos="1"]  { left: 170px; top: 208px; }
+[data-pos="2"]  { left: 170px; top: 208px; }
+[data-pos="6"]  { left: 340px; top: 208px; }
+[data-pos="3"]  { left: 170px; top: 416px; }
+/* positions — staff */
+[data-pos="10"] { left: 560px; top: 0; }
+[data-pos="9"]  { left: 560px; top: 150px; }
+[data-pos="8"]  { left: 560px; top: 300px; }
+[data-pos="7"]  { left: 560px; top: 450px; }
+
+@keyframes flip-glow {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 24px var(--red-glow), 0 0 48px rgba(226,24,58,0.08); }
+}
+.card.glowing { animation: flip-glow 0.45s ease-out; }
+
+/* ── Panel ─────────────────────────────── */
+
+#backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); z-index: 90;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+#backdrop.open { opacity: 1; pointer-events: auto; }
+
+#panel {
+  position: fixed; top: 0; right: 0;
+  width: min(390px, 88vw); height: 100vh;
+  background: var(--surface);
+  border-left: 2px solid var(--red);
+  z-index: 91;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.15,1);
+  overflow-y: auto; padding: 2.5rem 1.75rem 2rem;
+  display: flex; flex-direction: column;
+}
+#panel.open { transform: translateX(0); }
+
+.pc { position: absolute; top: 0.6rem; right: 0.6rem;
+  background: none; border: none; color: var(--bone-dim);
+  font-size: 1.4rem; cursor: pointer; padding: 0.25rem 0.4rem; line-height: 1; }
+.pc:hover { color: var(--red); }
+.pc:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+
+.ph { display: flex; align-items: baseline; gap: 0.7rem; margin-bottom: 0.2rem; }
+.ph .num { font: 400 2.4rem/1 var(--display); color: var(--red); }
+.ph .arc { font: 400 1.25rem/1 var(--display); letter-spacing: 0.08em; }
+
+.pp { font-size: 0.68rem; text-transform: uppercase;
+  letter-spacing: 0.18em; color: var(--bone-dim); margin: 0 0 1.5rem; }
+
+.pq { font-size: 1.05rem; line-height: 1.7;
+  font-style: italic; color: var(--bone); margin: 0 0 2rem; }
+
+.nl { font: 400 0.78rem/1 var(--display);
+  letter-spacing: 0.18em; color: var(--red); margin: 0 0 0.4rem; }
+
+#notes {
+  flex: 1; min-height: 140px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px; color: var(--bone);
+  font: 400 0.88rem/1.6 var(--body);
+  padding: 0.7rem; resize: vertical;
+}
+#notes:focus { outline: none; border-color: var(--red); }
+
+/* ── Footer ────────────────────────────── */
+
+.progress {
+  text-align: center; margin: 1rem 0 0;
+  font: 400 0.82rem/1 var(--display);
+  letter-spacing: 0.18em; color: var(--muted);
+}
+.progress .n { color: var(--red); }
+.progress.done { color: var(--red); }
+
+.reset-link {
+  display: block; text-align: center; margin: 0.6rem 0 0;
+  font: 400 0.65rem/1 var(--body);
+  color: var(--muted); background: none; border: none;
+  cursor: pointer; letter-spacing: 0.04em;
+}
+.reset-link:hover { color: var(--bone-dim); }
+
+/* ── Responsive ────────────────────────── */
+
+@media (max-width: 720px) {
+  .spread {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center;
+    position: static; width: auto; height: auto;
+  }
+  .card {
+    position: static;
+    width: calc(50% - 5px); max-width: 150px;
+    height: auto; aspect-ratio: 1 / 1.6;
+    opacity: 1;
+  }
+  .card.crossing { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+
+<section id="title">
+  <h1>THE SPREAD</h1>
+  <p class="subtitle">A Celtic Cross for Course Design</p>
+  <p class="intro">Ten positions. Ten questions about your course — what it promises, what it hides, where it's heading. Turn them in any order. Sit with what resonates.</p>
+  <button id="begin">BEGIN READING</button>
+</section>
+
+<section id="table" hidden>
+  <div class="spread-top">
+    <button class="back-link" id="back">← back</button>
+    <p class="spread-title">THE CELTIC CROSS</p>
+  </div>
+  <div class="spread" id="spread"></div>
+  <p class="progress" id="progress"><span class="n">0</span> / 10</p>
+  <button class="reset-link" id="reset">New reading</button>
+</section>
+
+<div id="backdrop"></div>
+<div id="panel">
+  <button class="pc" aria-label="Close">×</button>
+  <div class="ph"><span class="num" id="pN"></span><span class="arc" id="pA"></span></div>
+  <p class="pp" id="pL"></p>
+  <p class="pq" id="pQ"></p>
+  <p class="nl">YOUR REFLECTION</p>
+  <textarea id="notes" placeholder="Write here…"></textarea>
+</div>
+
+<script>
+const CARDS = [
+  { pos:1,  num:'I',    arc:'The Magician',        label:'What Is',
+    prompt:'Name what a student can do after your course that they could not do before. Not topics covered — capabilities built.' },
+  { pos:2,  num:'II',   arc:'The High Priestess',  label:'What Crosses',
+    prompt:'What tension lives at the center of this course? Not a problem to solve — a polarity to hold.' },
+  { pos:3,  num:'III',  arc:'The Empress',          label:'The Root',
+    prompt:'What was here before you? What structure or sequence did you inherit without questioning?' },
+  { pos:4,  num:'IV',   arc:'The Tower',            label:'What Fell',
+    prompt:'Name a change you made that broke something you didn’t expect. What were those two things sharing that you couldn’t see?' },
+  { pos:5,  num:'V',    arc:'The Star',             label:'The Crown',
+    prompt:'If a student walked every assignment perfectly, what would they carry out that no single assignment gave them?' },
+  { pos:6,  num:'VI',   arc:'The Wheel',            label:'What Approaches',
+    prompt:'What is arriving — a shifted cohort, a new tool, a recurring question — that your current design doesn’t answer?' },
+  { pos:7,  num:'VII',  arc:'The Hermit',           label:'The Designer',
+    prompt:'Where is your tunnel vision? What have you stopped checking because it always comes back clean?' },
+  { pos:8,  num:'VIII', arc:'The World',            label:'The Field',
+    prompt:'What does the institution require of this course that the learning doesn’t need?' },
+  { pos:9,  num:'IX',   arc:'The Moon',             label:'What Hides',
+    prompt:'Name the assignment you’d fight to keep. What would you find if it vanished?' },
+  { pos:10, num:'X',    arc:'Judgement',            label:'What Remains',
+    prompt:'A newcomer walks your course. What promises do they find kept? What is still owed?' },
+];
+
+const $ = s => document.querySelector(s);
+const spread = $('#spread');
+
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem('spread-notes') || '{}'); } catch(e) {}
+
+function saveNote(pos, text) {
+  notes[pos] = text;
+  try { localStorage.setItem('spread-notes', JSON.stringify(notes)); } catch(e) {}
+}
+
+CARDS.forEach(c => {
+  const btn = document.createElement('button');
+  btn.className = 'card' + (c.pos === 2 ? ' crossing' : '');
+  btn.dataset.pos = c.pos;
+  btn.setAttribute('aria-label', `Card ${c.num}: ${c.arc} — ${c.label}`);
+  btn.innerHTML =
+    '<div class="card-inner">' +
+      '<div class="card-back"><span>' + c.num + '</span></div>' +
+      '<div class="card-face">' +
+        '<div class="rl"></div>' +
+        '<div class="num">' + c.num + '</div>' +
+        '<div class="arc">' + c.arc + '</div>' +
+        '<div class="lbl">' + c.label + '</div>' +
+      '</div>' +
+    '</div>';
+  if (notes[c.pos]) btn.classList.add('has-notes');
+  btn.addEventListener('click', () => onCard(btn, c));
+  spread.appendChild(btn);
+});
+
+function updateProgress() {
+  const n = spread.querySelectorAll('.flipped').length;
+  const el = $('#progress');
+  if (n === 10) {
+    el.textContent = 'READING COMPLETE';
+    el.classList.add('done');
+  } else {
+    el.innerHTML = '<span class="n">' + n + '</span> / 10';
+    el.classList.remove('done');
+  }
+}
+
+function onCard(btn, card) {
+  if (!btn.classList.contains('flipped')) {
+    btn.classList.add('flipped', 'glowing');
+    setTimeout(() => btn.classList.remove('glowing'), 450);
+    updateProgress();
+    return;
+  }
+  openPanel(card);
+}
+
+let activeCard = null;
+
+function openPanel(card) {
+  activeCard = card;
+  $('#pN').textContent = card.num;
+  $('#pA').textContent = card.arc;
+  $('#pL').textContent = card.label;
+  $('#pQ').textContent = card.prompt;
+  const ta = $('#notes');
+  ta.value = notes[card.pos] || '';
+  ta.oninput = () => {
+    saveNote(card.pos, ta.value);
+    const btn = spread.querySelector('[data-pos="' + card.pos + '"]');
+    btn.classList.toggle('has-notes', !!ta.value);
+  };
+  $('#panel').classList.add('open');
+  $('#backdrop').classList.add('open');
+  ta.focus();
+}
+
+function closePanel() {
+  $('#panel').classList.remove('open');
+  $('#backdrop').classList.remove('open');
+  activeCard = null;
+}
+
+$('.pc').addEventListener('click', closePanel);
+$('#backdrop').addEventListener('click', closePanel);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+$('#begin').addEventListener('click', () => {
+  spread.querySelectorAll('.card').forEach(c => c.classList.remove('dealt'));
+  $('#title').hidden = true;
+  $('#table').hidden = false;
+  spread.querySelectorAll('.card').forEach((c, i) =>
+    setTimeout(() => c.classList.add('dealt'), i * 100));
+});
+
+$('#back').addEventListener('click', () => {
+  closePanel();
+  $('#table').hidden = true;
+  $('#title').hidden = false;
+});
+
+$('#reset').addEventListener('click', () => {
+  if (!confirm('Start a new reading? Notes will be cleared.')) return;
+  notes = {};
+  try { localStorage.removeItem('spread-notes'); } catch(e) {}
+  spread.querySelectorAll('.card').forEach(c => c.classList.remove('flipped', 'has-notes'));
+  updateProgress();
+});
+</script>
